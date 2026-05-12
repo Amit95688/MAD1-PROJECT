@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Account</h1>
+  {% if current_user.role != 'admin' %}
+    <a class="btn btn-outline-primary" href="{{ url_for('account_edit') }}">Edit Profile</a>
+  {% endif %}
+</div>
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    <p><strong>Role:</strong> {{ user.role }}</p>
+    {% if user.role == 'student' and profile %}
+      <p><strong>Name:</strong> {{ profile.full_name }}</p>
+      <p><strong>Roll Number:</strong> {{ profile.roll_number }}</p>
+      <p><strong>Course:</strong> {{ profile.course or '-' }}</p>
+      <p><strong>CGPA:</strong> {{ profile.cgpa or '-' }}</p>
+      <p><strong>Contact:</strong> {{ profile.contact or '-' }}</p>
+      <p><strong>Resume:</strong>
+        {% if profile.resume_filename %}
+          <a href="{{ url_for('download_resume', filename=profile.resume_filename) }}">Download</a>
+        {% else %}
+          Not uploaded
+        {% endif %}
+      </p>
+    {% elif user.role == 'company' and profile %}
+      <p><strong>Company Name:</strong> {{ profile.company_name }}</p>
+      <p><strong>HR Contact:</strong> {{ profile.hr_contact or '-' }}</p>
+      <p><strong>Website:</strong> {{ profile.website or '-' }}</p>
+      <p><strong>Approval Status:</strong> {{ profile.approval_status }}</p>
+      <p><strong>Blacklisted:</strong> {{ 'Yes' if profile.is_blacklisted else 'No' }}</p>
+      <p><strong>About:</strong> {{ profile.about or '-' }}</p>
+    {% else %}
+      <p class="mb-0 text-muted">Admin account is pre-configured.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

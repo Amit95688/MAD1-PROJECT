@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+{% block title %}Drive Details{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <h1 class="h4">{{ drive.job_title }}</h1>
+    <p class="text-muted mb-2"><strong>Company:</strong> {{ drive.company.company_name }}</p>
+    <p class="mb-2"><strong>Deadline:</strong> {{ drive.application_deadline }}</p>
+    <p class="mb-2"><strong>Status:</strong> <span class="badge bg-secondary">{{ drive.status }}</span></p>
+    <p class="mb-2"><strong>Description:</strong><br>{{ drive.job_description }}</p>
+    <p class="mb-0"><strong>Eligibility:</strong><br>{{ drive.eligibility_criteria or '-' }}</p>
+  </div>
+</div>
+
+{% if can_manage %}
+<h2 class="h5">Applications</h2>
+<div class="table-responsive card border-0 shadow-sm">
+  <table class="table table-hover mb-0 align-middle">
+    <thead class="table-light"><tr><th>Student</th><th>Roll No</th><th>Applied On</th><th>Status</th><th>Resume</th><th>Update</th></tr></thead>
+    <tbody>
+      {% for a in applications %}
+      <tr>
+        <td>{{ a.student.full_name }}</td>
+        <td>{{ a.student.roll_number }}</td>
+        <td>{{ a.application_date.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td><span class="badge bg-info text-dark">{{ a.status }}</span></td>
+        <td>
+          {% if a.student.resume_filename %}
+            <a href="{{ url_for('download_resume', filename=a.student.resume_filename) }}" class="btn btn-sm btn-outline-secondary">Resume</a>
+          {% else %}
+            <span class="text-muted small">Not uploaded</span>
+          {% endif %}
+        </td>
+        <td>
+          <form method="POST" action="{{ url_for('update_application_status', application_id=a.id) }}" class="d-flex gap-2">
+            {{ status_forms[a.id].hidden_tag() }}
+            {{ status_forms[a.id].status(class='form-select form-select-sm') }}
+            {{ status_forms[a.id].submit(class='btn btn-sm btn-primary') }}
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center text-muted py-4">No applications yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  {% if current_user.role == 'student' and drive.status == 'approved' and drive.application_deadline >= today %}
+    <form method="POST" action="{{ url_for('apply_drive', drive_id=drive.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary">Apply for this Drive</button>
+    </form>
+  {% endif %}
+{% endif %}
+{% endblock %}

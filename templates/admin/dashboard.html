@@ -1,0 +1,153 @@
+{% extends "layout.html" %}
+{% block title %}Admin Console{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Admin Console</h1>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body text-center"><h3>{{ stats.students }}</h3><p class="text-muted mb-0">Students</p></div></div></div>
+  <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body text-center"><h3>{{ stats.companies }}</h3><p class="text-muted mb-0">Companies</p></div></div></div>
+  <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body text-center"><h3>{{ stats.drives }}</h3><p class="text-muted mb-0">Drives</p></div></div></div>
+  <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body text-center"><h3>{{ stats.applications }}</h3><p class="text-muted mb-0">Applications</p></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Companies</h2>
+        <form method="GET" class="row g-2 mb-2">
+          <input type="hidden" name="student_q" value="{{ student_q }}">
+          <div class="col-md-10"><input class="form-control" name="company_q" value="{{ company_q }}" placeholder="Search by company name"></div>
+          <div class="col-md-2"><button class="btn btn-outline-primary w-100">Search</button></div>
+        </form>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>ID</th><th>Name</th><th>Status</th><th>Blacklisted</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for c in companies %}
+              <tr>
+                <td>{{ c.id }}</td>
+                <td>{{ c.company_name }}</td>
+                <td><span class="badge bg-secondary">{{ c.approval_status }}</span></td>
+                <td>{{ 'Yes' if c.is_blacklisted else 'No' }}</td>
+                <td class="d-flex gap-1 flex-wrap">
+                  {% if c.approval_status == 'pending' %}
+                  <form method="POST" action="{{ url_for('admin_company_approval', company_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-success" name="action" value="approve">Approve</button></form>
+                  <form method="POST" action="{{ url_for('admin_company_approval', company_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-warning" name="action" value="reject">Reject</button></form>
+                  {% else %}
+                  <span class="badge bg-light text-dark border">Already {{ c.approval_status }}</span>
+                  {% endif %}
+                  <form method="POST" action="{{ url_for('admin_company_blacklist', company_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-dark">Toggle Blacklist</button></form>
+                  <form method="POST" action="{{ url_for('admin_company_delete', company_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="text-center text-muted">No companies found.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Students</h2>
+        <form method="GET" class="row g-2 mb-2">
+          <input type="hidden" name="company_q" value="{{ company_q }}">
+          <div class="col-md-10"><input class="form-control" name="student_q" value="{{ student_q }}" placeholder="Search by name / roll number / contact"></div>
+          <div class="col-md-2"><button class="btn btn-outline-primary w-100">Search</button></div>
+        </form>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>ID</th><th>Name</th><th>Roll No</th><th>Contact</th><th>Blacklisted</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for s in students %}
+              <tr>
+                <td>{{ s.id }}</td>
+                <td>{{ s.full_name }}</td>
+                <td>{{ s.roll_number }}</td>
+                <td>{{ s.contact or '-' }}</td>
+                <td>{{ 'Yes' if s.is_blacklisted else 'No' }}</td>
+                <td class="d-flex gap-1 flex-wrap">
+                  <form method="POST" action="{{ url_for('admin_student_blacklist', student_id=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-dark">Toggle Blacklist</button></form>
+                  <form method="POST" action="{{ url_for('admin_student_delete', student_id=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                </td>
+                
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted">No students found.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class ="d-flex justify-content-center">
+              <form method ="POST" action ="{{ url_for('delete_all') }}"><input type ="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-dark">delete all</button></form> 
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Placement Drives</h2>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>ID</th><th>Company</th><th>Job</th><th>Deadline</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for d in drives %}
+              <tr>
+                <td>{{ d.id }}</td>
+                <td>{{ d.company.company_name }}</td>
+                <td>{{ d.job_title }}</td>
+                <td>{{ d.application_deadline }}</td>
+                <td><span class="badge bg-secondary">{{ d.status }}</span></td>
+                <td class="d-flex gap-1">
+                  {% if d.status == 'pending' %}
+                  <form method="POST" action="{{ url_for('admin_drive_approval', drive_id=d.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-success" name="action" value="approve">Approve</button></form>
+                  <form method="POST" action="{{ url_for('admin_drive_approval', drive_id=d.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-warning" name="action" value="reject">Reject</button></form>
+                  {% else %}
+                  <span class="badge bg-light text-dark border">Already {{ d.status }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted">No drives found.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Application History</h2>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead><tr><th>ID</th><th>Student</th><th>Company</th><th>Drive</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for a in applications %}
+              <tr>
+                <td>{{ a.id }}</td>
+                <td>{{ a.student.full_name }}</td>
+                <td>{{ a.drive.company.company_name }}</td>
+                <td>{{ a.drive.job_title }}</td>
+                <td>{{ a.application_date.strftime('%Y-%m-%d') }}</td>
+                <td><span class="badge bg-info text-dark">{{ a.status }}</span></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="6" class="text-center text-muted">No applications found.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

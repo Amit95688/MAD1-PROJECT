@@ -1,0 +1,53 @@
+:root {
+  --hc-primary: #0d6efd;
+  --hc-radius: 0.5rem;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+.navbar-brand {
+  letter-spacing: 0.02em;
+}
+
+.card {
+  border-radius: var(--hc-radius);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.content-section .form-control-label,
+form .form-label {
+  font-weight: 500;
+}
+
+footer a:hover {
+  color: var(--hc-primary) !important;
+}
+
+.alert {
+  border-radius: var(--hc-radius);
+}
+
+.btn,
+.form-control,
+.form-select {
+  border-radius: var(--hc-radius);
+}
+
+.card-title,
+h1,
+h2,
+h3 {
+  letter-spacing: 0.01em;
+}
+
+.table > :not(caption) > * > * {
+  vertical-align: middle;
+}
